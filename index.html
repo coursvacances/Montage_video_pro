@@ -32,8 +32,8 @@ input,textarea,select{width:100%;padding:12px;border:2px solid #ddd;border-radiu
 label{font-weight:bold;font-size:13px;display:block;margin-bottom:5px}
 canvas{width:100%;border-radius:12px;background:#000;display:block}
 .clip{background:#f9f9f9;border:2px solid #eee;border-radius:12px;padding:10px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
-.clip img,.clip video{width:80px;height:80px;object-fit:cover;border-radius:10px;background:#000}
-.clip .infos{flex:1}.clip .infos b{font-size:14px}.clip .infos small{color:#666}
+.clip img{width:80px;height:80px;object-fit:cover;border-radius:10px;background:#000}
+.clip .infos{flex:1}.clip .infos b{font-size:14px}
 .mini{padding:6px 10px;border:none;border-radius:20px;background:#eee;font-weight:bold;cursor:pointer;margin-right:5px}
 .mini.red{background:#fee2e2}
 video{width:100%;border-radius:12px;background:#000}
@@ -88,36 +88,26 @@ video{width:100%;border-radius:12px;background:#000}
 <div class="box">
 <label>1. Sélectionnez vos vidéos + photos</label>
 <input type="file" id="fichiers" accept="video/*,image/*" multiple>
-<small>Toutes vos vidéos jouent l'une après l'autre, en entier, avec leur son.</small>
+<small>Toutes vos vidéos jouent l'une après l'autre, en entier, avec leur son. Sans planter.</small>
 <div id="listeClips" style="margin-top:12px"></div>
 </div>
 <div class="box">
-<label>2. Transition - Pour les PHOTOS seulement</label>
-<select id="transitionGlobale">
-<option value="direct" selected>Direct - Net et fluide (Conseillé)</option>
-<option value="fondu">Fondu - Doux</option>
-<option value="zoom">Zoom - Photos</option>
-<option value="glisse">Glissé</option>
-</select>
-<small>Pour les vidéos, on reste en Direct pour ne pas agiter l'image et ne pas décaler le son.</small>
-</div>
-<div class="box">
-<label>3. Musique de fond (optionnel)</label>
+<label>2. Musique de fond (optionnel)</label>
 <input type="file" id="musique" accept="audio/*">
-<small>Musique douce en fond, son des vidéos devant.</small>
-<label>Volume de la musique</label>
-<select id="volMusique"><option value="0.15">Très douce</option><option value="0.3" selected>Douce</option><option value="0.5">Moyenne</option><option value="0">Pas de musique</option></select>
+<small>Si tu mets une musique, elle sera douce. Sinon on garde juste le son des vidéos.</small>
+<label>Volume musique</label>
+<select id="volMusique"><option value="0.15">Très douce</option><option value="0.3" selected>Douce</option><option value="0">Pas de musique</option></select>
 <label>Texte sur la vidéo</label>
 <input id="texteVideo" placeholder="Ex : Joyeux Anniversaire Maman">
-<label>Vitesse</label>
-<select id="vitesse"><option value="1" selected>Normal x1 - Conseillé, son synchronisé</option><option value="0.5">Lent x0.5</option><option value="1.5">Rapide x1.5</option><option value="2">Très rapide x2</option></select>
 </div>
 <div class="box">
-<label>4. Aperçu et Génération</label>
-<canvas id="canvas" width="720" height="1280"></canvas>
-<button class="btn" onclick="apercu()">▶ Voir l'aperçu - Fluide + Son synchro</button>
-<button class="btn btn2" onclick="generer()">🎬 Générer ma longue vidéo - Fluide + Son synchro</button>
+<label>3. Aperçu VRAI - comme dans ta galerie</label>
+<video id="lecteur" controls playsinline style="display:none"></video>
+<p id="apercuInfo" style="text-align:center;font-weight:bold;margin-top:8px"></p>
+<button class="btn" onclick="apercu()">▶ Voir l'aperçu VRAI - Sans plantage</button>
+<button class="btn btn2" onclick="generer()">🎬 Générer ma longue vidéo</button>
 <p id="statut" style="text-align:center;font-weight:bold;margin-top:10px"></p>
+<canvas id="canvas" width="540" height="960" style="display:none"></canvas>
 <video id="resultVideo" controls playsinline style="display:none;margin-top:10px"></video>
 <a id="dlLink" style="display:none" download="montage-pro.webm"><button class="btn">⬇ Télécharger la vidéo</button></a>
 </div>
@@ -135,10 +125,13 @@ document.getElementById('fichiers').addEventListener('change',async e=>{
   for(let file of e.target.files){
     let url=URL.createObjectURL(file);
     let type=file.type.startsWith('video')?'video':'photo';
-    let duree=5;let el=null;
-    if(type==='video'){el=document.createElement('video');el.src=url;el.muted=false;el.playsInline=true;el.preload='auto';await new Promise(r=>{el.onloadedmetadata=r;el.onerror=r});duree=Math.round(el.duration)||5;}
-    else{el=new Image();el.src=url;await new Promise(r=>{el.onload=r;el.onerror=r});}
-    clips.push({file,url,type,duree,transition:'global',element:el});
+    let duree=5;
+    if(type==='video'){
+      let tmp=document.createElement('video');tmp.src=url;tmp.preload='metadata';tmp.muted=true;
+      await new Promise(r=>{tmp.onloadedmetadata=r;tmp.onerror=r});duree=Math.round(tmp.duration)||5;
+    }
+    // On ne garde que le fichier, pas la vidéo en mémoire. C'est ça qui évite le plantage.
+    clips.push({file,url,type,duree});
   }
   afficherClips();
 });
@@ -146,82 +139,48 @@ function afficherClips(){
   let zone=document.getElementById('listeClips');zone.innerHTML='';
   clips.forEach((c,i)=>{
     let div=document.createElement('div');div.className='clip';
-    let media=c.type==='video'?`<video src="${c.url}" muted playsinline preload="metadata"></video>`:`<img src="${c.url}">`;
-    div.innerHTML=`${media}<div class="infos"><b>${i+1}. ${c.type==='video'?'🎬 Vidéo 🔊':'🖼️ Photo'} - ${c.duree} sec</b><br><small>Durée : <input type="number" value="${c.duree}" min="1" max="120" onchange="clips[${i}].duree=parseInt(this.value)" style="width:60px;padding:4px"> sec</small><br><button class="mini" onclick="monter(${i})">↑ Monter</button><button class="mini" onclick="descendre(${i})">↓ Descendre</button><button class="mini red" onclick="supprimer(${i})">🗑 Supprimer</button></div>`;
+    let thumb=c.type==='video'?`<div style="width:80px;height:80px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:10px">▶️</div>`:`<img src="${c.url}">`;
+    div.innerHTML=`${thumb}<div class="infos"><b>${i+1}. ${c.type==='video'?'🎬 Vidéo 🔊':'🖼️ Photo'} - ${c.duree} sec</b><br><small>Durée : <input type="number" value="${c.duree}" min="1" max="120" onchange="clips[${i}].duree=parseInt(this.value)" style="width:60px;padding:4px"> sec</small><br><button class="mini" onclick="monter(${i})">↑ Monter</button><button class="mini" onclick="descendre(${i})">↓ Descendre</button><button class="mini red" onclick="supprimer(${i})">🗑 Supprimer</button></div>`;
     zone.appendChild(div);
   });
   if(clips.length===0) zone.innerHTML='<small>Aucun clip.</small>';
 }
 function monter(i){if(i>0){[clips[i-1],clips[i]]=[clips[i],clips[i-1]];afficherClips()}}
 function descendre(i){if(i<clips.length-1){[clips[i+1],clips[i]]=[clips[i],clips[i+1]];afficherClips()}}
-function supprimer(i){if(clips[i].type==='video')clips[i].element.pause();clips.splice(i,1);afficherClips()}
-function getTransition(i){let t=clips[i].transition;if(t==='global') return document.getElementById('transitionGlobale').value;return t;}
+function supprimer(i){clips.splice(i,1);afficherClips()}
 
-// DESSIN FLUIDE - PAS DE MELANGE POUR LES VIDEOS
-function dessinerClip(ctx,clip,progress){
-  let W=720,H=1280;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  let el=clip.element;
-  let drawOne=(element,alpha,scale)=>{
-    ctx.save();ctx.globalAlpha=alpha;let w=0,h=0;
-    if(element.videoWidth){let r=Math.max(W/element.videoWidth,H/element.videoHeight);w=element.videoWidth*r*scale;h=element.videoHeight*r*scale;}
-    else if(element.naturalWidth){let r=Math.max(W/element.naturalWidth,H/element.naturalHeight);w=element.naturalWidth*r*scale;h=element.naturalHeight*r*scale;}
-    ctx.drawImage(element,(W-w)/2,(H-h)/2,w,h);ctx.restore();
-  };
-  if(clip.type==='video'){
-    if(el.readyState>=2) drawOne(el,1,1);
-  } else {
-    let tr=getTransition(clips.indexOf(clip));
-    let zoom=1;if(tr==='zoom') zoom=1+progress*0.15;
-    drawOne(el,1,zoom);
-  }
-  let texte=document.getElementById('texteVideo').value||document.getElementById('nomPers').value||'';
-  let occ=document.getElementById('occasionChoisie').value||'';
-  if(texte||occ){
-    ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(0,1080,W,200);
-    ctx.fillStyle='#FFD700';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('MONTAGE PRO',360,1130);
-    ctx.fillStyle='#fff';ctx.font='bold 30px Arial';ctx.fillText(texte,360,1175);
-    ctx.font='26px Arial';ctx.fillText(occ,360,1215);
-  }
-}
-function stopAllExcept(exceptIndex){
-  clips.forEach((c,i)=>{if(c.type==='video' && i!==exceptIndex){try{c.element.pause()}catch(e){}}});
-}
+// APERÇU VRAI : on utilise le lecteur natif, pas le canvas. Donc 0 agitation, son parfaitement synchro.
+let lecteur=document.getElementById('lecteur');
+let apercuIdx=0;
 function apercu(){
   if(clips.length===0){alert("Ajoutez d'abord vos vidéos et photos");return}
-  let canvas=document.getElementById('canvas');let ctx=canvas.getContext('2d');
-  let idx=0;let start=Date.now();
-  stopAllExcept(-1);
-  let playCurrent=()=>{
-    let c=clips[idx];if(!c)return;
-    if(c.type==='video'){c.element.muted=false;c.element.volume=1;c.element.currentTime=0;c.element.playbackRate=parseFloat(document.getElementById('vitesse').value);c.element.play().catch(()=>{})}
-  };
-  playCurrent();
-  cancelAnimationFrame(window._ap);
-  let loop=()=>{
-    let c=clips[idx];if(!c)return;
-    let duree=c.duree/parseFloat(document.getElementById('vitesse').value);
-    let progress=0;
-    if(c.type==='video'){progress=Math.min(c.element.currentTime/duree,1);if(c.element.ended || c.element.currentTime>=duree-0.05) progress=1;}
-    else{let elapsed=(Date.now()-start)/1000;progress=Math.min(elapsed/duree,1);}
-    dessinerClip(ctx,c,progress);
-    if(progress>=1){if(c.type==='video')c.element.pause();idx++;start=Date.now();if(idx>=clips.length)return;playCurrent();}
-    window._ap=requestAnimationFrame(loop);
-  };
-  window._ap=requestAnimationFrame(loop);
+  apercuIdx=0;lecteur.style.display='block';
+  jouerApercu();
 }
+function jouerApercu(){
+  let c=clips[apercuIdx];if(!c)return;
+  document.getElementById('apercuInfo').innerText='▶ Clip '+(apercuIdx+1)+' / '+clips.length+' - '+(c.type==='video'?'Vidéo 🔊':'Photo');
+  if(c.type==='video'){
+    lecteur.src=c.url;lecteur.muted=false;lecteur.volume=1;lecteur.currentTime=0;lecteur.play().catch(()=>{});
+    lecteur.onended=()=>{apercuIdx++;if(apercuIdx<clips.length) jouerApercu(); else document.getElementById('apercuInfo').innerText='✅ Aperçu terminé - '+clips.length+' clips joués.'};
+  } else {
+    // Photo : on montre 3 secondes
+    lecteur.pause();lecteur.removeAttribute('src');lecteur.load();
+    // On affiche la photo dans le lecteur via une astuce simple : on crée une image temporaire
+    let img=document.createElement('img');img.src=c.url;img.style.width='100%';img.style.borderRadius='12px';
+    lecteur.parentNode.insertBefore(img,lecteur);lecteur.style.display='none';
+    setTimeout(()=>{img.remove();lecteur.style.display='block';apercuIdx++;if(apercuIdx<clips.length) jouerApercu(); else document.getElementById('apercuInfo').innerText='✅ Aperçu terminé';},c.duree*1000);
+  }
+}
+
+// GENERATION LEGERE : on charge UNE SEULE vidéo à la fois, en 540x960
 async function generer(){
   if(clips.length===0){alert("Ajoutez d'abord vos vidéos et photos");return}
-  document.getElementById('statut').innerText='⏳ Génération fluide... Ne quittez pas.';
+  document.getElementById('statut').innerText='⏳ Génération légère... Ne quittez pas, ne touchez à rien.';
   let canvas=document.getElementById('canvas');let ctx=canvas.getContext('2d');
   let stream=canvas.captureStream(30);
-  // SON SYNCHRO : latence la plus basse possible
   let audioCtx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});await audioCtx.resume();
   let dest=audioCtx.createMediaStreamDestination();
-  clips.forEach(c=>{
-    if(c.type==='video'){
-      try{if(!c.audioSource){c.audioSource=audioCtx.createMediaElementSource(c.element);}c.audioSource.connect(dest);}catch(e){}
-    }
-  });
   let audioFile=document.getElementById('musique').files[0];
   if(audioFile){
     try{
@@ -232,36 +191,69 @@ async function generer(){
     }catch(e){}
   }
   dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  let recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9,opus',videoBitsPerSecond:5000000});
+  let recorder;
+  try{recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9,opus',videoBitsPerSecond:2500000});}
+  catch(e){recorder=new MediaRecorder(stream);}
   let chunks=[];
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   recorder.onstop=()=>{
     let blob=new Blob(chunks,{type:'video/webm'});let url=URL.createObjectURL(blob);
     let v=document.getElementById('resultVideo');v.src=url;v.style.display='block';
     let a=document.getElementById('dlLink');a.href=url;a.style.display='block';
-    document.getElementById('statut').innerText='✅ Vidéo prête - Fluide + Son synchro ! '+clips.length+' clips.';
+    document.getElementById('statut').innerText='✅ Vidéo prête ! '+clips.length+' clips montés, sans plantage.';
     try{audioCtx.close()}catch(e){}
   };
-  recorder.start(100);
-  let vitesse=parseFloat(document.getElementById('vitesse').value);
-  let idx=0;let start=Date.now();
-  stopAllExcept(-1);
-  let playCurrent=()=>{
-    let c=clips[idx];if(!c)return;
-    if(c.type==='video'){c.element.muted=false;c.element.volume=1;c.element.currentTime=0;c.element.playbackRate=vitesse;c.element.play().catch(()=>{})}
-  };
-  playCurrent();
-  let loop=()=>{
-    let c=clips[idx];if(!c){recorder.stop();return}
-    let duree=c.duree/vitesse;
-    let progress=0;
-    if(c.type==='video'){progress=Math.min(c.element.currentTime/duree,1);if(c.element.ended || c.element.currentTime>=duree-0.05) progress=1;}
-    else{let elapsed=(Date.now()-start)/1000;progress=Math.min(elapsed/duree,1);}
-    dessinerClip(ctx,c,progress);
-    if(progress>=1){if(c.type==='video')c.element.pause();idx++;start=Date.now();if(idx>=clips.length){recorder.stop();return}playCurrent();}
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
+  recorder.start(200);
+  // On joue les clips UN PAR UN, en libérant la mémoire à chaque fois
+  for(let i=0;i<clips.length;i++){
+    let c=clips[i];
+    document.getElementById('statut').innerText='⏳ Génération... Clip '+(i+1)+' / '+clips.length;
+    if(c.type==='photo'){
+      let img=new Image();img.src=c.url;await new Promise(r=>{img.onload=r;img.onerror=r});
+      let debut=Date.now();
+      while(Date.now()-debut < c.duree*1000){
+        ctx.fillStyle='#000';ctx.fillRect(0,0,540,960);
+        let r=Math.max(540/img.naturalWidth,960/img.naturalHeight);let w=img.naturalWidth*r,h=img.naturalHeight*r;
+        ctx.drawImage(img,(540-w)/2,(960-h)/2,w,h);
+        dessinerTexte(ctx);
+        await new Promise(r=>setTimeout(r,33));
+      }
+    } else {
+      let vid=document.createElement('video');vid.src=c.url;vid.muted=false;vid.playsInline=true;
+      // On branche le son UNE SEULE FOIS pour cette vidéo
+      let srcNode=null;
+      try{srcNode=audioCtx.createMediaElementSource(vid);srcNode.connect(dest);}catch(e){}
+      vid.currentTime=0;
+      await new Promise(r=>{vid.onloadedmetadata=r;vid.onerror=r});
+      await vid.play().catch(()=>{});
+      let debut=Date.now();
+      let dureeMs=c.duree*1000;
+      while(!vid.ended && Date.now()-debut < dureeMs){
+        if(vid.readyState>=2){
+          ctx.fillStyle='#000';ctx.fillRect(0,0,540,960);
+          let r=Math.max(540/vid.videoWidth,960/vid.videoHeight);let w=vid.videoWidth*r,h=vid.videoHeight*r;
+          ctx.drawImage(vid,(540-w)/2,(960-h)/2,w,h);
+          dessinerTexte(ctx);
+        }
+        await new Promise(r=>requestAnimationFrame(r));
+      }
+      vid.pause();vid.removeAttribute('src');vid.load();
+      try{if(srcNode)srcNode.disconnect()}catch(e){}
+    }
+    // Petite pause pour laisser le téléphone respirer
+    await new Promise(r=>setTimeout(r,150));
+  }
+  recorder.stop();
+  function dessinerTexte(ctx){
+    let texte=document.getElementById('texteVideo').value||document.getElementById('nomPers').value||'';
+    let occ=document.getElementById('occasionChoisie').value||'';
+    if(texte||occ){
+      ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(0,810,540,150);
+      ctx.fillStyle='#FFD700';ctx.font='bold 28px Arial';ctx.textAlign='center';ctx.fillText('MONTAGE PRO',270,845);
+      ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.fillText(texte,270,875);
+      ctx.font='18px Arial';ctx.fillText(occ,270,905);
+    }
+  }
 }
 </script>
 </body>
