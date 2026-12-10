@@ -12,23 +12,20 @@ body{background:#f5f5f5;padding-bottom:80px}
 .flag{display:flex;height:6px}.flag div{flex:1}
 .green{background:#008751}.yellow{background:#FCD116}.red{background:#E8112D}
 
-/* PAGE 1 ACCUEIL - VERROUILLEE - AVEC FLEURS - NE PLUS TOUCHER */
-#accueil{
-background:linear-gradient(135deg,#a855f7,#ec4899,#f97316);
-min-height:100vh;color:#fff;text-align:center;padding:0 15px 70px;position:relative;overflow:hidden}
+/* PAGE 1 ACCUEIL - VERROUILLEE - AVEC FLEURS */
+#accueil{background:linear-gradient(135deg,#a855f7,#ec4899,#f97316);min-height:100vh;color:#fff;text-align:center;padding:0 15px 70px;position:relative;overflow:hidden}
 #accueil::before{content:"🌸 🌺 🌻 🌷 🌹 🌼 🌸 🌺 🌻 🌷";position:absolute;top:55px;left:0;right:0;font-size:32px;opacity:.95;z-index:0}
 #accueil::after{content:"🌸 🌺 🌻 🌷 🌹 🌼 🌸 🌺";position:absolute;bottom:85px;left:0;right:0;font-size:32px;opacity:.95;z-index:0}
 #accueil > *{position:relative;z-index:1}
 #accueil .flag-top{position:absolute;top:0;left:0;right:0;display:flex;height:6px;z-index:2}
 #accueil .flag-top div{flex:1}
-.logo{font-size:42px;font-weight:900;color:#FFD700;text-shadow:2px 2px 0 #fff,0 0 20px #FFD700;margin-top:70px;letter-spacing:1px}
+.logo{font-size:42px;font-weight:900;color:#FFD700;text-shadow:2px 2px 0 #fff,0 0 20px #FFD700;margin-top:70px}
 .bienvenue{margin:30px 10px 0;background:rgba(0,0,0,.25);padding:16px;border-radius:15px;font-size:18px;line-height:1.5}
 
-/* BOUTONS */
 .btn{width:100%;padding:16px;border:none;border-radius:30px;font-size:17px;font-weight:bold;cursor:pointer;background:linear-gradient(90deg,#ff00aa,#ff8800);color:#fff;margin-top:12px}
 .btn2{background:#7c3aed}
 
-/* AUTRES PAGES - PROPRES - SANS FLEURS - SANS DRAPEAU EN HAUT */
+/* AUTRES PAGES - PROPRES - SANS FLEURS */
 .title{font-size:24px;font-weight:900;color:#4c1d95;text-align:center;margin:15px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:#fff;border-radius:15px;padding:18px;text-align:center;font-weight:bold;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.05)}
@@ -50,7 +47,6 @@ video{width:100%;border-radius:12px;background:#000}
 </head>
 <body>
 
-<!-- PAGE 1 : ACCUEIL - AVEC FLEURS -->
 <div id="accueil" class="page active">
 <div class="flag-top"><div class="green"></div><div class="yellow"></div><div class="red"></div></div>
 <div class="logo">MONTAGE PRO</div>
@@ -58,7 +54,6 @@ video{width:100%;border-radius:12px;background:#000}
 <button class="btn" onclick="show('occasion')">Cliquez ici pour continuer</button>
 </div>
 
-<!-- PAGE 2 : OCCASION - SANS FLEURS -->
 <div id="occasion" class="page">
 <div class="back" onclick="show('accueil')">← Retour</div>
 <div class="title">A quelle occasion ?</div>
@@ -72,14 +67,12 @@ video{width:100%;border-radius:12px;background:#000}
 </div>
 </div>
 
-<!-- PAGE AUTRE - SANS FLEURS -->
 <div id="autre" class="page">
 <div class="back" onclick="show('occasion')">← Retour</div>
 <div class="title">Écrivez votre occasion</div>
-<div class="box"><label>Votre occasion</label><input id="occasionAutre" placeholder="Ex : Remise de diplôme, Fiançailles, Retrouvailles..."><button class="btn btn2" onclick="validerAutre()">Continuer</button></div>
+<div class="box"><label>Votre occasion</label><input id="occasionAutre" placeholder="Ex : Remise de diplôme..."><button class="btn btn2" onclick="validerAutre()">Continuer</button></div>
 </div>
 
-<!-- PAGE PRESENTATION - SANS FLEURS -->
 <div id="presentation" class="page">
 <div class="back" onclick="show('occasion')">← Retour</div>
 <div class="title">Présentation</div>
@@ -92,7 +85,6 @@ video{width:100%;border-radius:12px;background:#000}
 </div>
 </div>
 
-<!-- PAGE MONTAGE - SANS FLEURS - VRAI MONTAGE VIDEO -->
 <div id="montage" class="page">
 <div class="back" onclick="show('presentation')">← Retour</div>
 <div class="title">Votre Montage Vidéo</div>
@@ -100,24 +92,26 @@ video{width:100%;border-radius:12px;background:#000}
 <div class="box">
 <label>1. Sélectionnez BEAUCOUP de vidéos + photos ensemble</label>
 <input type="file" id="fichiers" accept="video/*,image/*" multiple>
-<small>Vous pouvez mettre 10, 20, 30 vidéos et photos. Chaque vidéo garde sa vraie durée, pas 3 secondes.</small>
+<small>Chaque vidéo garde sa vraie durée et son vrai son.</small>
 <div id="listeClips" style="margin-top:12px"></div>
 </div>
 
 <div class="box">
-<label>2. Transition choisie par l'utilisateur</label>
+<label>2. Transition</label>
 <select id="transitionGlobale">
 <option value="fondu">Fondu - Doux</option>
 <option value="zoom">Zoom</option>
-<option value="glisse">Glissé - De droite à gauche</option>
-<option value="direct">Direct - Sans transition</option>
+<option value="glisse">Glissé</option>
+<option value="direct">Direct</option>
 </select>
-<small>Vous pouvez aussi changer la transition pour chaque clip, un par un, en bas.</small>
 </div>
 
 <div class="box">
-<label>3. Musique de fond</label>
+<label>3. Musique de fond (optionnel)</label>
 <input type="file" id="musique" accept="audio/*">
+<small>Si tu mets une musique, elle sera douce en fond. Le son de tes vidéos reste devant.</small>
+<label>Volume de la musique</label>
+<select id="volMusique"><option value="0.15">Très douce</option><option value="0.3" selected>Douce</option><option value="0.5">Moyenne</option><option value="0">Pas de musique</option></select>
 <label>Texte sur la vidéo</label>
 <input id="texteVideo" placeholder="Ex : Joyeux Anniversaire Maman">
 <label>Vitesse</label>
@@ -127,8 +121,8 @@ video{width:100%;border-radius:12px;background:#000}
 <div class="box">
 <label>4. Aperçu et Génération</label>
 <canvas id="canvas" width="720" height="1280"></canvas>
-<button class="btn" onclick="apercu()">▶ Voir l'aperçu de tout le montage</button>
-<button class="btn btn2" onclick="generer()">🎬 Générer ma longue vidéo</button>
+<button class="btn" onclick="apercu()">▶ Voir l'aperçu AVEC LE SON</button>
+<button class="btn btn2" onclick="generer()">🎬 Générer ma longue vidéo AVEC LE SON</button>
 <p id="statut" style="text-align:center;font-weight:bold;margin-top:10px"></p>
 <video id="resultVideo" controls style="display:none;margin-top:10px"></video>
 <a id="dlLink" style="display:none" download="montage-pro.mp4"><button class="btn">⬇ Télécharger la vidéo</button></a>
@@ -148,7 +142,7 @@ document.getElementById('fichiers').addEventListener('change',async e=>{
     let url=URL.createObjectURL(file);
     let type=file.type.startsWith('video')?'video':'photo';
     let duree=5;let el=null;
-    if(type==='video'){el=document.createElement('video');el.src=url;el.muted=true;await new Promise(r=>el.onloadedmetadata=r);duree=Math.round(el.duration)||5;}
+    if(type==='video'){el=document.createElement('video');el.src=url;el.muted=false;el.playsInline=true;await new Promise(r=>el.onloadedmetadata=r);duree=Math.round(el.duration)||5;}
     else{el=new Image();el.src=url;await new Promise(r=>el.onload=r);}
     clips.push({file,url,type,duree,transition:'global',element:el});
   }
@@ -159,10 +153,10 @@ function afficherClips(){
   clips.forEach((c,i)=>{
     let div=document.createElement('div');div.className='clip';
     let media=c.type==='video'?`<video src="${c.url}" muted></video>`:`<img src="${c.url}">`;
-    div.innerHTML=`${media}<div class="infos"><b>${i+1}. ${c.type==='video'?'🎬 Vidéo':'🖼️ Photo'} - ${c.duree} sec</b><br><small>Durée : <input type="number" value="${c.duree}" min="1" max="120" onchange="clips[${i}].duree=parseInt(this.value)" style="width:60px;padding:4px"> sec | Transition : <select onchange="clips[${i}].transition=this.value" style="width:110px;padding:4px"><option value="global">Comme globale</option><option value="fondu">Fondu</option><option value="zoom">Zoom</option><option value="glisse">Glissé</option><option value="direct">Direct</option></select></small><br><button class="mini" onclick="monter(${i})">↑ Monter</button><button class="mini" onclick="descendre(${i})">↓ Descendre</button><button class="mini red" onclick="supprimer(${i})">🗑 Supprimer</button></div>`;
+    div.innerHTML=`${media}<div class="infos"><b>${i+1}. ${c.type==='video'?'🎬 Vidéo 🔊':'🖼️ Photo'} - ${c.duree} sec</b><br><small>Durée : <input type="number" value="${c.duree}" min="1" max="120" onchange="clips[${i}].duree=parseInt(this.value)" style="width:60px;padding:4px"> sec | Transition : <select onchange="clips[${i}].transition=this.value" style="width:110px;padding:4px"><option value="global">Comme globale</option><option value="fondu">Fondu</option><option value="zoom">Zoom</option><option value="glisse">Glissé</option><option value="direct">Direct</option></select></small><br><button class="mini" onclick="monter(${i})">↑ Monter</button><button class="mini" onclick="descendre(${i})">↓ Descendre</button><button class="mini red" onclick="supprimer(${i})">🗑 Supprimer</button></div>`;
     zone.appendChild(div);
   });
-  if(clips.length===0) zone.innerHTML='<small>Aucun clip pour le moment. Ajoutez vos vidéos et photos.</small>';
+  if(clips.length===0) zone.innerHTML='<small>Aucun clip. Ajoutez vos vidéos et photos.</small>';
 }
 function monter(i){if(i>0){[clips[i-1],clips[i]]=[clips[i],clips[i-1]];afficherClips()}}
 function descendre(i){if(i<clips.length-1){[clips[i+1],clips[i]]=[clips[i],clips[i+1]];afficherClips()}}
@@ -196,44 +190,65 @@ function apercu(){
   if(clips.length===0){alert("Ajoutez d'abord vos vidéos et photos");return}
   let canvas=document.getElementById('canvas');let ctx=canvas.getContext('2d');
   let idx=0;let start=Date.now();
-  clips.forEach(c=>{if(c.type==='video'){c.element.currentTime=0;c.element.play()}});
+  // CORRECTION SON : on ne coupe plus le son
+  clips.forEach(c=>{if(c.type==='video'){c.element.muted=false;c.element.volume=1;c.element.currentTime=0;c.element.play()}});
   clearInterval(window._ap);
   window._ap=setInterval(()=>{
     let c=clips[idx];let elapsed=(Date.now()-start)/1000;
     let duree=c.duree/parseFloat(document.getElementById('vitesse').value);
     let progress=Math.min(elapsed/duree,1);
     dessinerClip(ctx,c,progress,clips[idx+1],getTransition(idx));
-    if(progress>=1){idx++;start=Date.now();if(idx>=clips.length){clearInterval(window._ap);}}
+    if(progress>=1){if(c.type==='video')c.element.pause();idx++;start=Date.now();if(idx>=clips.length){clearInterval(window._ap);}}
   },33);
 }
 async function generer(){
   if(clips.length===0){alert("Ajoutez d'abord vos vidéos et photos");return}
-  document.getElementById('statut').innerText='⏳ Génération de votre longue vidéo en cours... Ne quittez pas.';
+  document.getElementById('statut').innerText='⏳ Génération avec le son des vidéos... Ne quittez pas.';
   let canvas=document.getElementById('canvas');let ctx=canvas.getContext('2d');
   let stream=canvas.captureStream(30);
-  let audioFile=document.getElementById('musique').files[0];let audioCtx=null;
+  // CORRECTION SON : on mélange le son des vidéos + la musique
+  let audioCtx=new AudioContext();
+  let dest=audioCtx.createMediaStreamDestination();
+  // Son des vidéos
+  clips.forEach(c=>{
+    if(c.type==='video'){
+      try{
+        if(!c.audioSource){c.audioSource=audioCtx.createMediaElementSource(c.element);}
+        c.audioSource.connect(dest);
+      }catch(e){}
+    }
+  });
+  // Musique douce en fond
+  let audioFile=document.getElementById('musique').files[0];
   if(audioFile){
-    try{audioCtx=new AudioContext();let buf=await audioFile.arrayBuffer();let dec=await audioCtx.decodeAudioData(buf);let src=audioCtx.createBufferSource();src.buffer=dec;src.loop=true;let dest=audioCtx.createMediaStreamDestination();src.connect(dest);src.start();dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}catch(e){}
+    try{
+      let buf=await audioFile.arrayBuffer();let dec=await audioCtx.decodeAudioData(buf);
+      let src=audioCtx.createBufferSource();src.buffer=dec;src.loop=true;
+      let gain=audioCtx.createGain();gain.gain.value=parseFloat(document.getElementById('volMusique').value);
+      src.connect(gain);gain.connect(dest);src.start();
+    }catch(e){}
   }
-  let recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'});let chunks=[];
+  dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  let recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9,opus'});let chunks=[];
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   recorder.onstop=()=>{
     let blob=new Blob(chunks,{type:'video/webm'});let url=URL.createObjectURL(blob);
     let v=document.getElementById('resultVideo');v.src=url;v.style.display='block';
     let a=document.getElementById('dlLink');a.href=url;a.style.display='block';
-    document.getElementById('statut').innerText='✅ Votre longue vidéo est prête ! '+clips.length+' clips montés ensemble.';
+    document.getElementById('statut').innerText='✅ Vidéo prête AVEC LE SON ! '+clips.length+' clips montés.';
+    audioCtx.close();
   };
   recorder.start();
   let vitesse=parseFloat(document.getElementById('vitesse').value);
   let idx=0;let start=Date.now();
-  clips.forEach(c=>{if(c.type==='video'){c.element.currentTime=0;c.element.play();c.element.playbackRate=vitesse}});
+  clips.forEach(c=>{if(c.type==='video'){c.element.muted=false;c.element.volume=1;c.element.currentTime=0;c.element.play();c.element.playbackRate=vitesse}});
   let anim=setInterval(()=>{
-    let c=clips[idx];if(!c){clearInterval(anim);recorder.stop();if(audioCtx)audioCtx.close();return}
+    let c=clips[idx];if(!c){clearInterval(anim);recorder.stop();return}
     let elapsed=(Date.now()-start)/1000;
     let duree=c.duree/vitesse;
     let progress=Math.min(elapsed/duree,1);
     dessinerClip(ctx,c,progress,clips[idx+1],getTransition(idx));
-    if(progress>=1){idx++;start=Date.now();}
+    if(progress>=1){if(c.type==='video')c.element.pause();idx++;start=Date.now();}
   },33);
 }
 </script>
