@@ -12,20 +12,21 @@ body{background:#f5f5f5;padding-bottom:80px}
 .flag{display:flex;height:6px}.flag div{flex:1}
 .green{background:#008751}.yellow{background:#FCD116}.red{background:#E8112D}
 
-/* PAGE 1 ACCUEIL - VERROUILLEE - AVEC FLEURS */
-#accueil{background:linear-gradient(135deg,#a855f7,#ec4899,#f97316);min-height:100vh;color:#fff;text-align:center;padding:0 15px 70px;position:relative;overflow:hidden}
-#accueil::before{content:"🌸 🌺 🌻 🌷 🌹 🌼 🌸 🌺 🌻 🌷";position:absolute;top:55px;left:0;right:0;font-size:32px;opacity:.95;z-index:0}
-#accueil::after{content:"🌸 🌺 🌻 🌷 🌹 🌼 🌸 🌺";position:absolute;bottom:85px;left:0;right:0;font-size:32px;opacity:.95;z-index:0}
-#accueil > *{position:relative;z-index:1}
+/* PAGE 1 ACCUEIL - CORRIGEE - BOUTON DESCENDU */
+#accueil{background:linear-gradient(135deg,#a855f7,#ec4899,#f97316);min-height:100vh;color:#fff;text-align:center;padding:0 15px 70px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#accueil::before{content:"🌸 🌺 🌻 🌷 🌹 🌼 🌸 🌺 🌻 🌷";position:absolute;top:55px;left:0;right:0;font-size:30px;z-index:0}
+#accueil::after{content:"🌸 🌺 🌻 🌷 🌹 🌼 🌸 🌺";position:absolute;bottom:85px;left:0;right:0;font-size:30px;z-index:0}
+#accueil > *{position:relative;z-index:1;width:100%}
 #accueil .flag-top{position:absolute;top:0;left:0;right:0;display:flex;height:6px;z-index:2}
 #accueil .flag-top div{flex:1}
-.logo{font-size:42px;font-weight:900;color:#FFD700;text-shadow:2px 2px 0 #fff,0 0 20px #FFD700;margin-top:70px}
-.bienvenue{margin:30px 10px 0;background:rgba(0,0,0,.25);padding:16px;border-radius:15px;font-size:18px;line-height:1.5}
+.logo{font-size:42px;font-weight:900;color:#FFD700;text-shadow:2px 2px 0 #fff,0 0 20px #FFD700;margin-top:20px}
+.bienvenue{margin:45px 5px 0;background:rgba(0,0,0,.25);padding:18px;border-radius:15px;font-size:18px;line-height:1.5}
+#accueil .btn{margin-top:55px}
 
 .btn{width:100%;padding:16px;border:none;border-radius:30px;font-size:17px;font-weight:bold;cursor:pointer;background:linear-gradient(90deg,#ff00aa,#ff8800);color:#fff;margin-top:12px}
 .btn2{background:#7c3aed}
 
-/* AUTRES PAGES - PROPRES - SANS FLEURS */
+/* AUTRES PAGES - SANS FLEURS */
 .title{font-size:24px;font-weight:900;color:#4c1d95;text-align:center;margin:15px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:#fff;border-radius:15px;padding:18px;text-align:center;font-weight:bold;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.05)}
@@ -90,9 +91,9 @@ video{width:100%;border-radius:12px;background:#000}
 <div class="title">Votre Montage Vidéo</div>
 
 <div class="box">
-<label>1. Sélectionnez BEAUCOUP de vidéos + photos ensemble</label>
+<label>1. Sélectionnez vos vidéos + photos</label>
 <input type="file" id="fichiers" accept="video/*,image/*" multiple>
-<small>Chaque vidéo garde sa vraie durée et son vrai son.</small>
+<small>Ajoutez 2-3 vidéos pour tester d'abord, pas 20 d'un coup. Le téléphone sera plus fluide.</small>
 <div id="listeClips" style="margin-top:12px"></div>
 </div>
 
@@ -109,13 +110,13 @@ video{width:100%;border-radius:12px;background:#000}
 <div class="box">
 <label>3. Musique de fond (optionnel)</label>
 <input type="file" id="musique" accept="audio/*">
-<small>Si tu mets une musique, elle sera douce en fond. Le son de tes vidéos reste devant.</small>
+<small>Musique douce en fond, son des vidéos devant.</small>
 <label>Volume de la musique</label>
 <select id="volMusique"><option value="0.15">Très douce</option><option value="0.3" selected>Douce</option><option value="0.5">Moyenne</option><option value="0">Pas de musique</option></select>
 <label>Texte sur la vidéo</label>
 <input id="texteVideo" placeholder="Ex : Joyeux Anniversaire Maman">
 <label>Vitesse</label>
-<select id="vitesse"><option value="0.5">Lent x0.5</option><option value="1" selected>Normal x1</option><option value="1.5">Rapide x1.5</option><option value="2">Très rapide x2</option></select>
+<select id="vitesse"><option value="1" selected>Normal x1 - Conseillé</option><option value="0.5">Lent x0.5</option><option value="1.5">Rapide x1.5</option><option value="2">Très rapide x2</option></select>
 </div>
 
 <div class="box">
@@ -124,8 +125,8 @@ video{width:100%;border-radius:12px;background:#000}
 <button class="btn" onclick="apercu()">▶ Voir l'aperçu AVEC LE SON</button>
 <button class="btn btn2" onclick="generer()">🎬 Générer ma longue vidéo AVEC LE SON</button>
 <p id="statut" style="text-align:center;font-weight:bold;margin-top:10px"></p>
-<video id="resultVideo" controls style="display:none;margin-top:10px"></video>
-<a id="dlLink" style="display:none" download="montage-pro.mp4"><button class="btn">⬇ Télécharger la vidéo</button></a>
+<video id="resultVideo" controls playsinline style="display:none;margin-top:10px"></video>
+<a id="dlLink" style="display:none" download="montage-pro.webm"><button class="btn">⬇ Télécharger la vidéo</button></a>
 </div>
 </div>
 
@@ -142,8 +143,8 @@ document.getElementById('fichiers').addEventListener('change',async e=>{
     let url=URL.createObjectURL(file);
     let type=file.type.startsWith('video')?'video':'photo';
     let duree=5;let el=null;
-    if(type==='video'){el=document.createElement('video');el.src=url;el.muted=false;el.playsInline=true;await new Promise(r=>el.onloadedmetadata=r);duree=Math.round(el.duration)||5;}
-    else{el=new Image();el.src=url;await new Promise(r=>el.onload=r);}
+    if(type==='video'){el=document.createElement('video');el.src=url;el.muted=false;el.playsInline=true;el.preload='auto';await new Promise(r=>{el.onloadedmetadata=r;el.onerror=r});duree=Math.round(el.duration)||5;}
+    else{el=new Image();el.src=url;await new Promise(r=>{el.onload=r;el.onerror=r});}
     clips.push({file,url,type,duree,transition:'global',element:el});
   }
   afficherClips();
@@ -152,30 +153,31 @@ function afficherClips(){
   let zone=document.getElementById('listeClips');zone.innerHTML='';
   clips.forEach((c,i)=>{
     let div=document.createElement('div');div.className='clip';
-    let media=c.type==='video'?`<video src="${c.url}" muted></video>`:`<img src="${c.url}">`;
-    div.innerHTML=`${media}<div class="infos"><b>${i+1}. ${c.type==='video'?'🎬 Vidéo 🔊':'🖼️ Photo'} - ${c.duree} sec</b><br><small>Durée : <input type="number" value="${c.duree}" min="1" max="120" onchange="clips[${i}].duree=parseInt(this.value)" style="width:60px;padding:4px"> sec | Transition : <select onchange="clips[${i}].transition=this.value" style="width:110px;padding:4px"><option value="global">Comme globale</option><option value="fondu">Fondu</option><option value="zoom">Zoom</option><option value="glisse">Glissé</option><option value="direct">Direct</option></select></small><br><button class="mini" onclick="monter(${i})">↑ Monter</button><button class="mini" onclick="descendre(${i})">↓ Descendre</button><button class="mini red" onclick="supprimer(${i})">🗑 Supprimer</button></div>`;
+    let media=c.type==='video'?`<video src="${c.url}" muted playsinline preload="metadata"></video>`:`<img src="${c.url}">`;
+    div.innerHTML=`${media}<div class="infos"><b>${i+1}. ${c.type==='video'?'🎬 Vidéo 🔊':'🖼️ Photo'} - ${c.duree} sec</b><br><small>Durée : <input type="number" value="${c.duree}" min="1" max="120" onchange="clips[${i}].duree=parseInt(this.value)" style="width:60px;padding:4px"> sec</small><br><button class="mini" onclick="monter(${i})">↑ Monter</button><button class="mini" onclick="descendre(${i})">↓ Descendre</button><button class="mini red" onclick="supprimer(${i})">🗑 Supprimer</button></div>`;
     zone.appendChild(div);
   });
-  if(clips.length===0) zone.innerHTML='<small>Aucun clip. Ajoutez vos vidéos et photos.</small>';
+  if(clips.length===0) zone.innerHTML='<small>Aucun clip.</small>';
 }
 function monter(i){if(i>0){[clips[i-1],clips[i]]=[clips[i],clips[i-1]];afficherClips()}}
 function descendre(i){if(i<clips.length-1){[clips[i+1],clips[i]]=[clips[i],clips[i+1]];afficherClips()}}
-function supprimer(i){clips.splice(i,1);afficherClips()}
+function supprimer(i){if(clips[i].type==='video')clips[i].element.pause();clips.splice(i,1);afficherClips()}
 function getTransition(i){let t=clips[i].transition;if(t==='global') return document.getElementById('transitionGlobale').value;return t;}
 function dessinerClip(ctx,clip,progress,nextClip,transition){
   let W=720,H=1280;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   let drawOne=(el,alpha,scale,dx)=>{
     ctx.save();ctx.globalAlpha=alpha;let w=0,h=0;
     if(el.videoWidth){let r=Math.max(W/el.videoWidth,H/el.videoHeight);w=el.videoWidth*r*scale;h=el.videoHeight*r*scale;}
-    else{let r=Math.max(W/el.width,H/el.height);w=el.width*r*scale;h=el.height*r*scale;}
+    else if(el.naturalWidth){let r=Math.max(W/el.naturalWidth,H/el.naturalHeight);w=el.naturalWidth*r*scale;h=el.naturalHeight*r*scale;}
+    else if(el.width){let r=Math.max(W/el.width,H/el.height);w=el.width*r*scale;h=el.height*r*scale;}
     ctx.drawImage(el,(W-w)/2+dx,(H-h)/2,w,h);ctx.restore();
   };
-  if(clip.type==='video'){try{drawOne(clip.element,1,1,0)}catch(e){}}
+  if(clip.type==='video'){try{if(clip.element.readyState>=2)drawOne(clip.element,1,1,0)}catch(e){}}
   else{let zoom=1;if(transition==='zoom') zoom=1+progress*0.25;drawOne(clip.element,1,zoom,0);}
   if(nextClip && transition!=='direct' && progress>0.85){
     let p=(progress-0.85)/0.15;
-    if(transition==='fondu') drawOne(nextClip.element,p,1,0);
-    if(transition==='glisse') drawOne(nextClip.element,1,1,(1-p)*720);
+    if(transition==='fondu' && nextClip.element.readyState>=2) drawOne(nextClip.element,p,1,0);
+    if(transition==='glisse' && nextClip.element.readyState>=2) drawOne(nextClip.element,1,1,(1-p)*720);
   }
   let texte=document.getElementById('texteVideo').value||document.getElementById('nomPers').value||'';
   let occ=document.getElementById('occasionChoisie').value||'';
@@ -186,71 +188,15 @@ function dessinerClip(ctx,clip,progress,nextClip,transition){
     ctx.font='26px Arial';ctx.fillText(occ,360,1215);
   }
 }
+// CORRECTION PLANTAGE : on ne joue qu'UN SEUL clip à la fois
+function stopAllExcept(exceptIndex){
+  clips.forEach((c,i)=>{if(c.type==='video' && i!==exceptIndex){try{c.element.pause()}catch(e){}}});
+}
 function apercu(){
   if(clips.length===0){alert("Ajoutez d'abord vos vidéos et photos");return}
   let canvas=document.getElementById('canvas');let ctx=canvas.getContext('2d');
   let idx=0;let start=Date.now();
-  // CORRECTION SON : on ne coupe plus le son
-  clips.forEach(c=>{if(c.type==='video'){c.element.muted=false;c.element.volume=1;c.element.currentTime=0;c.element.play()}});
-  clearInterval(window._ap);
-  window._ap=setInterval(()=>{
-    let c=clips[idx];let elapsed=(Date.now()-start)/1000;
-    let duree=c.duree/parseFloat(document.getElementById('vitesse').value);
-    let progress=Math.min(elapsed/duree,1);
-    dessinerClip(ctx,c,progress,clips[idx+1],getTransition(idx));
-    if(progress>=1){if(c.type==='video')c.element.pause();idx++;start=Date.now();if(idx>=clips.length){clearInterval(window._ap);}}
-  },33);
-}
-async function generer(){
-  if(clips.length===0){alert("Ajoutez d'abord vos vidéos et photos");return}
-  document.getElementById('statut').innerText='⏳ Génération avec le son des vidéos... Ne quittez pas.';
-  let canvas=document.getElementById('canvas');let ctx=canvas.getContext('2d');
-  let stream=canvas.captureStream(30);
-  // CORRECTION SON : on mélange le son des vidéos + la musique
-  let audioCtx=new AudioContext();
-  let dest=audioCtx.createMediaStreamDestination();
-  // Son des vidéos
-  clips.forEach(c=>{
-    if(c.type==='video'){
-      try{
-        if(!c.audioSource){c.audioSource=audioCtx.createMediaElementSource(c.element);}
-        c.audioSource.connect(dest);
-      }catch(e){}
-    }
-  });
-  // Musique douce en fond
-  let audioFile=document.getElementById('musique').files[0];
-  if(audioFile){
-    try{
-      let buf=await audioFile.arrayBuffer();let dec=await audioCtx.decodeAudioData(buf);
-      let src=audioCtx.createBufferSource();src.buffer=dec;src.loop=true;
-      let gain=audioCtx.createGain();gain.gain.value=parseFloat(document.getElementById('volMusique').value);
-      src.connect(gain);gain.connect(dest);src.start();
-    }catch(e){}
-  }
-  dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  let recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9,opus'});let chunks=[];
-  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{
-    let blob=new Blob(chunks,{type:'video/webm'});let url=URL.createObjectURL(blob);
-    let v=document.getElementById('resultVideo');v.src=url;v.style.display='block';
-    let a=document.getElementById('dlLink');a.href=url;a.style.display='block';
-    document.getElementById('statut').innerText='✅ Vidéo prête AVEC LE SON ! '+clips.length+' clips montés.';
-    audioCtx.close();
-  };
-  recorder.start();
-  let vitesse=parseFloat(document.getElementById('vitesse').value);
-  let idx=0;let start=Date.now();
-  clips.forEach(c=>{if(c.type==='video'){c.element.muted=false;c.element.volume=1;c.element.currentTime=0;c.element.play();c.element.playbackRate=vitesse}});
-  let anim=setInterval(()=>{
-    let c=clips[idx];if(!c){clearInterval(anim);recorder.stop();return}
-    let elapsed=(Date.now()-start)/1000;
-    let duree=c.duree/vitesse;
-    let progress=Math.min(elapsed/duree,1);
-    dessinerClip(ctx,c,progress,clips[idx+1],getTransition(idx));
-    if(progress>=1){if(c.type==='video')c.element.pause();idx++;start=Date.now();}
-  },33);
-}
-</script>
-</body>
-</html>
+  stopAllExcept(-1);
+  let playCurrent=()=>{
+    let c=clips[idx];if(!c)return;
+    if(c.type==='video'){c.element.muted=false;c.element.volume=1;c.element.currentTime=0;c.element.playbackRate=parseFloat(document.getElementById('vitesse
